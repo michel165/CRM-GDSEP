@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --navy: #012E71; --navy-light: #E8EEF7; --orange: #F96207; --orange-light: #FFF3EC;
+      --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-400: #9CA3AF;
+      --gray-600: #4B5563; --gray-800: #1F2937; --white: #FFFFFF; --red: #DC2626;
+      --red-light: #FEF2F2; --green: #16A34A; --green-light: #F0FDF4; --yellow: #D97706; --yellow-light: #FFFBEB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; padding: 16px; }
+    .container { max-width: 700px; margin: 0 auto; }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { font-size: 20px; font-weight: 700; color: var(--navy); }
+    .header p { font-size: 13px; color: var(--gray-600); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; background: var(--gray-100); border-radius: 10px; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
+    .tab { flex: 1; padding: 10px 4px; text-align: center; font-size: 13px; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; background: transparent; color: var(--gray-600); transition: all 0.2s; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+    .tab.active { background: var(--white); color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    /* Cards */
+    .card { background: var(--white); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 12px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 16px; padding-bottom: 6px; border-bottom: 2px solid var(--orange); display: inline-block; }
+
+    /* Form elements */
+    .field { margin-bottom: 14px; width: 100%; }
+    .row { display: flex; gap: 10px; }
+    .row .field { flex: 1; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 4px; }
+    label .req { color: var(--orange); }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--gray-200); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--gray-800); background: var(--white); transition: border-color 0.2s; -webkit-appearance: none; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(1,46,113,0.08); }
+    textarea { resize: vertical; min-height: 60px; }
+
+    /* Checkbox toggle */
+    .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; -webkit-appearance: checkbox; appearance: auto; padding: 0; border: none; border-radius: 0; box-shadow: none; }
+    .toggle-row label { margin-bottom: 0; cursor: pointer; font-size: 13px; }
+
+    /* Search */
+    .search-box { position: relative; margin-bottom: 16px; }
+    .search-box input { padding-left: 36px; font-size: 15px; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray-400); font-size: 14px; }
+
+    /* Results */
+    .results { margin-bottom: 16px; }
+    .result-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--white); border: 1.5px solid var(--gray-200); border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s; }
+    .result-item:hover { border-color: var(--navy); }
+    .result-name { font-weight: 600; font-size: 14px; }
+    .result-detail { font-size: 12px; color: var(--gray-600); margin-top: 4px; line-height: 1.4; }
+    .result-status { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+    .status-prospect { background: var(--yellow-light); color: var(--yellow); }
+    .status-devis { background: var(--navy-light); color: var(--navy); }
+    .status-confirme { background: var(--green-light); color: var(--green); }
+    .status-termine { background: var(--gray-100); color: var(--gray-600); }
+
+    /* Reminders */
+    .reminder-item { padding: 12px 14px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .reminder-item.late { background: var(--red-light); border: 1px solid #FECACA; }
+    .reminder-item.today { background: var(--yellow-light); border: 1px solid #FDE68A; }
+    .reminder-info { flex: 1; cursor: pointer; }
+    .reminder-info:hover .reminder-name { text-decoration: underline; }
+    .reminder-name { font-weight: 600; font-size: 14px; }
+    .reminder-action { font-size: 13px; color: var(--gray-600); margin-top: 4px; line-height: 1.4; }
+    .reminder-date { font-size: 11px; color: var(--red); margin-top: 6px; font-weight: 600; }
+    .btn-done { padding: 8px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--green); color: var(--white); font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+
+    /* History */
+    .history-item { padding: 12px 0; border-bottom: 1px solid var(--gray-100); }
+    .history-item:last-child { border-bottom: none; }
+    .history-header-flex { display: flex; justify-content: space-between; align-items: center; }
+    .history-date { font-size: 11px; color: var(--gray-400); }
+    .history-type { font-size: 11px; font-weight: 600; color: var(--navy); background: var(--navy-light); padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+    .history-resume { font-size: 13px; margin-top: 6px; line-height: 1.4; }
+
+    /* Buttons */
+    .btn-primary { width: 100%; padding: 12px; background: var(--navy); color: var(--white); border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; }
+    .btn-primary:hover { background: #013A8F; }
+    .btn-primary:disabled { background: var(--gray-400); cursor: not-allowed; }
+    .btn-secondary { padding: 8px 16px; background: var(--orange-light); color: var(--orange); border: 1.5px solid var(--orange); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+    /* Messages */
+    .message { text-align: center; padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 13px; font-weight: 500; display: none; }
+    .message.success { display: block; background: var(--green-light); color: var(--green); }
+    .message.error { display: block; background: var(--red-light); color: var(--red); }
+    .empty { text-align: center; color: var(--gray-400); font-size: 13px; padding: 24px 0; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid var(--white); border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .section { display: none; }
+    .section.active { display: block; }
+    .filter-btn { padding: 6px 14px; border: 1.5px solid var(--gray-200); border-radius: 20px; background: var(--white); font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; color: var(--gray-600); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .filter-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+    .back-link { display: inline-block; margin-bottom: 12px; color: var(--navy); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; padding: 8px 0; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Layout Fiche Contact */
+    .contact-header-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .contact-info { flex: 1; }
+    .contact-actions { text-align: right; }
+    .contact-actions select { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; max-width: 140px; margin-bottom: 8px; }
+
+    @media (max-width: 600px) {
+      body { padding: 12px 8px; }
+      .card { padding: 16px; }
+      .row { flex-direction: column; gap: 0; }
+      .tabs { gap: 2px; }
+      .tab { font-size: 12px; padding: 10px 2px; }
+      .result-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .result-status { display: inline-block; }
+      .reminder-item { flex-direction: column; align-items: flex-start; }
+      .btn-done { width: 100%; text-align: center; padding: 10px; }
+      .contact-header-flex { flex-direction: column; align-items: stretch; gap: 12px; }
+      .contact-actions { text-align: left; display: flex; gap: 8px; }
+      .contact-actions select { max-width: 100%; flex: 1; margin-bottom: 0; }
+      .contact-actions button { flex: 1; text-align: center; }
+      .history-header-flex { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .history-actions { width: 100%; display: flex; justify-content: flex-end; }
+      .history-actions button { font-size: 16px; padding: 4px 12px; background: var(--gray-50) !important; border-radius: 6px !important; border: 1px solid var(--gray-200) !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>CRM — Grains de Sable & Porcelaine</h1>
+    <p>Suivi clients & interactions</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('rappels')">Rappels</button>
+    <button class="tab" onclick="showSection('contacts')">Contacts</button>
+    <button class="tab" onclick="showSection('recherche')">Rechercher</button>
+    <button class="tab" onclick="showSection('nouveau')">+ Contact</button>
+  </div>
+
+  <div class="section active" id="section-rappels">
+    <div id="remindersContainer">
+      <p class="empty">Chargement...</p>
+    </div>
+  </div>
+
+  <div class="section" id="section-contacts">
+    <div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;">
+      <button class="filter-btn active" onclick="filterContacts('Tous', this)">Tous</button>
+      <button class="filter-btn" onclick="filterContacts('Prospect', this)">Prospects</button>
+      <button class="filter-btn" onclick="filterContacts('Devis envoyé', this)">Devis envoyé</button>
+      <button class="filter-btn" onclick="filterContacts('Confirmé', this)">Confirmés</button>
+      <button class="filter-btn" onclick="filterContacts('Location terminée', this)">Terminés</button>
+      <button class="filter-btn" onclick="filterContacts('Archivé', this)">Archivés</button>
+    </div>
+    <div id="contactsListContainer">
+      <p class="empty">Chargement...</p>
+    </div>
+    <div id="contactsCount" style="text-align:center;font-size:12px;color:var(--gray-400);margin-top:12px;"></div>
+  </div>
+
+  <div class="section" id="section-recherche">
+
+    <div id="searchView">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Nom, prénom, raison sociale, tél..." oninput="onSearch()">
+      </div>
+      <div class="results" id="searchResults"></div>
+    </div>
+
+    <div id="contactView" style="display:none;">
+      <a class="back-link" onclick="backToSearch()">← Retour à la recherche</a>
+
+      <div class="card" id="contactCard"></div>
+
+      <div class="card">
+        <div class="card-title">Nouvelle interaction</div>
+        <div class="row">
+          <div class="field">
+            <label>Type</label>
+            <select id="interType"></select>
+          </div>
+          <div class="field">
+            <label>Nouveau statut</label>
+            <select id="interStatut">
+              <option value="">Ne pas changer</option>
+              <option value="Prospect">Prospect</option>
+              <option value="Devis envoyé">Devis envoyé</option>
+              <option value="Confirmé">Confirmé</option>
+              <option value="Location terminée">Location terminée</option>
+              <option value="Archivé">Archivé</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Résumé de l'échange</label>
+          <textarea id="interResume" placeholder="De quoi avez-vous parlé ?"></textarea>
+        </div>
+        <div class="field">
+          <label>Action suivante</label>
+          <input type="text" id="interAction" placeholder="Ex: Envoyer le devis, Relancer dans 1 semaine...">
+        </div>
+        <div class="field">
+          <label>Date de rappel</label>
+          <input type="date" id="interRappel">
+        </div>
+        <button class="btn-primary" id="btnLogInteraction" onclick="logInteraction()">Enregistrer l'interaction</button>
+        <div class="message" id="interMessage"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historique</div>
+        <div id="contactHistory">
+          <p class="empty">Aucune interaction</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="section-nouveau">
+    <div class="card">
+      <div class="card-title">Nouveau contact</div>
+      <div class="row">
+        <div class="field">
+          <label>Nom <span class="req">*</span></label>
+          <input type="text" id="newNom" placeholder="Dupont">
+        </div>
+        <div class="field">
+          <label>Prénom <span class="req">*</span></label>
+          <input type="text" id="newPrenom" placeholder="Marie">
+        </div>
+      </div>
+      <div class="field">
+        <label>Raison sociale</label>
+        <input type="text" id="newRs" placeholder="Nom de l'entreprise, association (optionnel)">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Téléphone <span class="req">*</span></label>
+          <input type="tel" id="newTel" placeholder="06 12 34 56 78">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="newEmail" placeholder="marie@email.com">
+        </div>
+      </div>
+      <div class="field">
+        <label>Adresse du client</label>
+        <input type="text" id="newAdresse" placeholder="Commencez à taper..." autocomplete="off">
+        <div class="autocomplete-list" id="newAdresseList" style="position:absolute;background:#fff;border:1.5px solid var(--gray-200);border-radius:8px;margin-top:4px;max-height:180px;overflow-y:auto;z-index:100;display:none;box-shadow:0 4px 12px rgba(0,0,0,0.1);width:calc(100% - 40px);"></div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Code postal</label>
+          <input type="text" id="newCp" placeholder="62720" maxlength="5">
+        </div>
+        <div class="field">
+          <label>Ville</label>
+          <input type="text" id="newVille" placeholder="Rinxent">
+        </div>
+        <div class="field">
+          <label>Pays</label>
+          <input type="text" id="newPays" value="France">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Type d'événement</label>
+          <select id="newTypeEvent">
+            <option value="">—</option>
+            <option value="Mariage">Mariage</option>
+            <option value="Baptême">Baptême</option>
+            <option value="Anniversaire">Anniversaire</option>
+            <option value="Communion">Communion</option>
+            <option value="Entreprise">Entreprise</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Date événement</label>
+          <input type="date" id="newDateEvent">
+        </div>
+      </div>
+      <div class="field">
+        <label>Adresse de l'événement (si différente)</label>
+        <input type="text" id="newAdresseEvent" placeholder="Lieu de réception, salle des fêtes...">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Source</label>
+          <select id="newSource">
+            <option value="">—</option>
+            <option value="Google">Google</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Bouche-à-oreille">Bouche-à-oreille</option>
+            <option value="Salon / foire">Salon / foire</option>
+            <option value="Ancien client">Ancien client</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Statut</label>
+          <select id="newStatut">
+            <option value="Prospect">Prospect</option>
+            <option value="Devis envoyé">Devis envoyé</option>
+            <option value="Confirmé">Confirmé</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea id="newNotes" placeholder="Infos complémentaires, besoins particuliers..."></textarea>
+      </div>
+      <button class="btn-primary" id="btnAddContact" onclick="addNewContact()">Ajouter le contact</button>
+      <div class="message" id="newContactMessage"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedContact = null;
+  let debounceTimer;
+  let pendingEditRow = null; // Pour la navigation rappel → édition interaction
+
+  // =============================================
+  // Types d'interaction (source unique)
+  // =============================================
+  const INTERACTION_TYPES = [
+    'Appel entrant',
+    'Appel sortant',
+    'Appel manqué',
+    'Contact absent',
+    'Email envoyé',
+    'Email reçu',
+    'SMS envoyé',
+    'SMS reçu',
+    'Message vocal',
+    'Réseaux sociaux',
+    'Visite',
+    'Autre'
+  ];
+
+  function buildTypeOptions(selectedValue) {
+    return INTERACTION_TYPES.map(t =>
+      '<option value="' + t + '"' + (t === selectedValue ? ' selected' : '') + '>' + t + '</option>'
+    ).join('');
+  }
+
+  // Initialiser le select du formulaire nouvelle interaction
+  document.getElementById('interType').innerHTML = buildTypeOptions('Appel entrant');
+
+  // =============================================
+  // Navigation
+  // =============================================
+
+  function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    event.target.classList.add('active');
+
+    if (name === 'rappels') loadReminders();
+    if (name === 'contacts') loadContacts('Tous');
+  }
+
+  let currentFilter = 'Tous';
+
+  function filterContacts(statut, btn) {
+    currentFilter = statut;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadContacts(statut);
+  }
+
+  function loadContacts(filterStatut) {
+    const container = document.getElementById('contactsListContainer');
+    const countEl = document.getElementById('contactsCount');
+    container.innerHTML = '<p class="empty">Chargement...</p>';
+    countEl.textContent = '';
+
+    google.script.run
+      .withSuccessHandler(function (contacts) {
+        if (!contacts || contacts.length === 0) {
+          container.innerHTML = '<p class="empty">Aucun contact</p>';
+          countEl.textContent = '';
+          return;
+        }
+        let html = '';
+        contacts.forEach(c => {
+          const statusClass = getStatusClass(c.statut);
+          html += `
+            <div class="result-item" onclick='selectContactFromList(${JSON.stringify(c)})'>
+              <div>
+                <div class="result-name">${c.nom} ${c.prenom} ${c.raisonSociale ? '<span style="color:var(--gray-400);font-weight:400;font-size:13px;">— ' + c.raisonSociale + '</span>' : ''}</div>
+                <div class="result-detail">
+                  ${c.telephone || ''}
+                  ${c.ville ? ' — ' + c.ville : ''}
+                  <br>
+                  ${c.typeEvenement ? '🎉 ' + c.typeEvenement : ''}
+                  ${c.dateEvenement ? ' — 📅 ' + c.dateEvenement : ''}
+                </div>
+              </div>
+              <span class="result-status ${statusClass}">${c.statut}</span>
+            </div>`;
+        });
+        container.innerHTML = html;
+        countEl.textContent = contacts.length + ' contact' + (contacts.length > 1 ? 's' : '');
+      })
+      .withFailureHandler(function () {
+        container.innerHTML = '<p class="empty">Erreur de chargement</p>';
+      })
+      .getAllContacts(filterStatut);
+  }
+
+  function selectContactFromList(contact) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('section-recherche').classList.add('active');
+    document.querySelectorAll('.tab')[2].classList.add('active');
+    selectContact(contact);
+  }
+
+  // =============================================
+  // Rappels (cliquables → fiche contact + édition)
+  // =============================================
+
+  function loadReminders() {
+    const container = document.getElementById('remindersContainer');
+    container.innerHTML = '<p class="empty">Chargement...</p>';
+
+    google.script.run
+      .withSuccessHandler(function (data) {
+        if ((!data.urgent || data.urgent.length === 0) && (!data.upcoming || data.upcoming.length === 0)) {
+          container.innerHTML = '<p class="empty">Aucun rappel en attente — c\'est calme !</p>';
+          return;
+        }
+        let html = '';
+
+        if (data.urgent && data.urgent.length > 0) {
+          html += '<div class="card-title" style="display:block;margin-bottom:12px;">🔴 À traiter</div>';
+          data.urgent.forEach(r => {
+            const cls = r.enRetard ? 'late' : 'today';
+            const dateLabel = r.enRetard ? '⚠️ En retard — ' + r.dateRappel : "📋 Aujourd'hui";
+            const rJson = JSON.stringify(r).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+            html += `
+              <div class="reminder-item ${cls}">
+                <div class="reminder-info" onclick='goToReminder(${rJson})'>
+                  <div class="reminder-name">${r.nomComplet}</div>
+                  <div class="reminder-action">${r.actionSuivante || r.resume || '—'}</div>
+                  <div class="reminder-date">${dateLabel}</div>
+                </div>
+                <button class="btn-done" onclick="markDone(${r.row}, this)">✓ Fait</button>
+              </div>`;
+          });
+        }
+
+        if (data.upcoming && data.upcoming.length > 0) {
+          html += '<div class="card-title" style="display:block;margin-top:24px;margin-bottom:12px;">📅 7 prochains jours</div>';
+          data.upcoming.forEach(r => {
+            const rJson = JSON.stringify(r).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+            html += `
+              <div class="reminder-item" style="background:var(--navy-light);border:1px solid var(--gray-200);">
+                <div class="reminder-info" onclick='goToReminder(${rJson})'>
+                  <div class="reminder-name">${r.nomComplet}</div>
+                  <div class="reminder-action">${r.actionSuivante || r.resume || '—'}</div>
+                  <div class="reminder-date" style="color:var(--navy);">📅 ${r.dateRappel}</div>
+                </div>
+                <button class="btn-done" onclick="markDone(${r.row}, this)">✓ Fait</button>
+              </div>`;
+          });
+        }
+
+        container.innerHTML = html;
+      })
+      .getPendingReminders();
+  }
+
+  // Navigation : rappel → fiche contact → édition interaction
+  function goToReminder(reminder) {
+    pendingEditRow = reminder.row;
+
+    google.script.run
+      .withSuccessHandler(function (contact) {
+        if (!contact) {
+          pendingEditRow = null;
+          alert('Contact introuvable');
+          return;
+        }
+        // Basculer sur l'onglet Rechercher
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('section-recherche').classList.add('active');
+        document.querySelectorAll('.tab')[2].classList.add('active');
+
+        selectContact(contact);
+        // loadHistory (appelé par selectContact) vérifiera pendingEditRow
+      })
+      .withFailureHandler(function () {
+        pendingEditRow = null;
+        alert('Erreur lors du chargement du contact');
+      })
+      .getContactById(reminder.contactId);
+  }
+
+  function markDone(row, btn) {
+    btn.disabled = true;
+    btn.textContent = '...';
+    google.script.run
+      .withSuccessHandler(function () {
+        btn.closest('.reminder-item').style.opacity = '0.4';
+        btn.textContent = '✓';
+      })
+      .markReminderDone(row);
+  }
+
+  // =============================================
+  // Recherche
+  // =============================================
+
+  function onSearch() {
+    clearTimeout(debounceTimer);
+    const q = document.getElementById('searchInput').value.trim();
+    if (q.length < 2) {
+      document.getElementById('searchResults').innerHTML = '';
+      return;
+    }
+    debounceTimer = setTimeout(() => {
+      google.script.run
+        .withSuccessHandler(displayResults)
+        .searchContacts(q);
+    }, 300);
+  }
+
+  function displayResults(results) {
+    const container = document.getElementById('searchResults');
+    if (!results || results.length === 0) {
+      container.innerHTML = '<p class="empty">Aucun résultat</p>';
+      return;
+    }
+    let html = '';
+    results.forEach(r => {
+      const statusClass = getStatusClass(r.statut);
+      html += `
+        <div class="result-item" onclick='selectContact(${JSON.stringify(r)})'>
+          <div>
+            <div class="result-name">${r.nom} ${r.prenom}</div>
+            <div class="result-detail">
+              ${r.raisonSociale ? '🏢 ' + r.raisonSociale + ' — ' : ''}
+              ${r.telephone || ''} 
+              ${r.ville ? '— ' + r.ville : ''}
+            </div>
+          </div>
+          <span class="result-status ${statusClass}">${r.statut || 'Prospect'}</span>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function getStatusClass(statut) {
+    if (!statut) return 'status-prospect';
+    if (statut.includes('Devis')) return 'status-devis';
+    if (statut.includes('Confirm')) return 'status-confirme';
+    if (statut.includes('termin') || statut.includes('Archiv')) return 'status-termine';
+    return 'status-prospect';
+  }
+
+  // =============================================
+  // Fiche contact
+  // =============================================
+
+  function selectContact(contact) {
+    selectedContact = contact;
+    document.getElementById('searchView').style.display = 'none';
+    document.getElementById('contactView').style.display = 'block';
+    
+    renderContactCard(contact, false);
+    loadHistory(contact.id);
+  }
+
+  function formatDateForInput(frenchDate) {
+    if (!frenchDate) return '';
+    const parts = frenchDate.split('/');
+    if (parts.length !== 3) return '';
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
+  }
+
+  function renderContactCard(contact, isEdit) {
+    const container = document.getElementById('contactCard');
+    const statuts = ['Prospect', 'Devis envoyé', 'Confirmé', 'Location terminée', 'Archivé'];
+    const statusOptions = statuts.map(s => `<option value="${s}" ${s === (contact.statut || 'Prospect') ? 'selected' : ''}>${s}</option>`).join('');
+
+    const typesEvenement = ['Mariage', 'Baptême', 'Anniversaire', 'Communion', 'Entreprise', 'Autre'];
+    const typeOptions = `<option value="">—</option>` + typesEvenement.map(t => `<option value="${t}" ${t === contact.typeEvenement ? 'selected' : ''}>${t}</option>`).join('');
+
+    const sources = ['Google', 'Facebook', 'Instagram', 'Bouche-à-oreille', 'Salon / foire', 'Ancien client', 'Autre'];
+    const sourceOptions = `<option value="">—</option>` + sources.map(s => `<option value="${s}" ${s === contact.source ? 'selected' : ''}>${s}</option>`).join('');
+
+    if (!isEdit) {
+      let adresseTexte = [contact.adresse, contact.codePostal, contact.ville, contact.pays].filter(Boolean).join(', ');
+
+      container.className = 'card view-mode';
+      container.innerHTML = `
+        <div class="contact-header-flex">
+          <div class="contact-info">
+            <div style="font-size:18px;font-weight:700;color:var(--navy);">${contact.nom} ${contact.prenom}</div>
+            ${contact.raisonSociale ? '<div style="font-size:14px;font-weight:600;color:var(--gray-600);margin-top:2px;">🏢 ' + contact.raisonSociale + '</div>' : ''}
+            <div style="font-size:13px;color:var(--gray-600);margin-top:8px;line-height:1.5;">
+              ${contact.telephone ? '📞 ' + contact.telephone + '<br>' : ''}
+              ${contact.email ? '✉️ ' + contact.email + '<br>' : ''}
+              ${adresseTexte ? '📍 ' + adresseTexte + '<br>' : ''}
+            </div>
+            <div style="font-size:13px;color:var(--gray-600);margin-top:8px;line-height:1.5;background:var(--gray-50);padding:8px;border-radius:6px;">
+              ${contact.typeEvenement ? '🎉 <b>' + contact.typeEvenement + '</b>' : ''}
+              ${contact.dateEvenement ? '&nbsp;&nbsp;📅 ' + contact.dateEvenement : ''}
+              ${contact.adresseEvenement ? '<br>🏰 Lieu : ' + contact.adresseEvenement : ''}
+            </div>
+            ${contact.source ? '<div style="font-size:12px;color:var(--gray-400);margin-top:8px;">🔍 Source : ' + contact.source + '</div>' : ''}
+          </div>
+          <div class="contact-actions">
+            <select id="quickStatus" onchange="quickStatusChange(this.value)">
+              ${statusOptions}
+            </select>
+            <button class="btn-secondary" onclick="renderContactCard(selectedContact, true)">✏️ Modifier</button>
+          </div>
+        </div>
+        <div id="statusMsg" style="font-size:12px;margin-top:6px;"></div>`;
+    } else {
+      container.className = 'card edit-mode';
+      container.innerHTML = `
+        <div class="card-title">Modifier le contact</div>
+        <div class="row">
+          <div class="field"><label>Nom</label><input type="text" id="editNom" value="${contact.nom || ''}"></div>
+          <div class="field"><label>Prénom</label><input type="text" id="editPrenom" value="${contact.prenom || ''}"></div>
+        </div>
+        <div class="field"><label>Raison sociale</label><input type="text" id="editRs" value="${contact.raisonSociale || ''}"></div>
+        <div class="row">
+          <div class="field"><label>Téléphone</label><input type="text" id="editTel" value="${contact.telephone || ''}"></div>
+          <div class="field"><label>Email</label><input type="text" id="editEmail" value="${contact.email || ''}"></div>
+        </div>
+        <div class="field"><label>Adresse du client</label><input type="text" id="editAdresse" value="${contact.adresse || ''}"></div>
+        <div class="row">
+          <div class="field"><label>Code Postal</label><input type="text" id="editCp" value="${contact.codePostal || ''}"></div>
+          <div class="field"><label>Ville</label><input type="text" id="editVille" value="${contact.ville || ''}"></div>
+          <div class="field"><label>Pays</label><input type="text" id="editPays" value="${contact.pays || 'France'}"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Type d'événement</label><select id="editType">${typeOptions}</select></div>
+          <div class="field"><label>Date d'événement</label><input type="date" id="editDate" value="${formatDateForInput(contact.dateEvenement)}"></div>
+        </div>
+        <div class="field"><label>Adresse de l'événement (si différente)</label><input type="text" id="editAdresseEvent" value="${contact.adresseEvenement || ''}"></div>
+        <div class="row">
+          <div class="field"><label>Source</label><select id="editSource">${sourceOptions}</select></div>
+        </div>
+        <div class="field"><label>Notes</label><textarea id="editNotes">${contact.notes || ''}</textarea></div>
+        
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn-primary" id="btnSaveContact" onclick="saveContactChanges()">Enregistrer</button>
+          <button class="btn-secondary" onclick="renderContactCard(selectedContact, false)">Annuler</button>
+        </div>
+        <div class="message" id="editContactMessage"></div>`;
+    }
+  }
+
+  function saveContactChanges() {
+    const btn = document.getElementById('btnSaveContact');
+    const msg = document.getElementById('editContactMessage');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>...';
+
+    const data = {
+      id: selectedContact.id,
+      nom: document.getElementById('editNom').value.trim(),
+      prenom: document.getElementById('editPrenom').value.trim(),
+      raisonSociale: document.getElementById('editRs').value.trim(),
+      telephone: document.getElementById('editTel').value.trim(),
+      email: document.getElementById('editEmail').value.trim(),
+      adresse: document.getElementById('editAdresse').value.trim(),
+      codePostal: document.getElementById('editCp').value.trim(),
+      ville: document.getElementById('editVille').value.trim(),
+      pays: document.getElementById('editPays').value.trim(),
+      typeEvenement: document.getElementById('editType').value,
+      dateEvenement: document.getElementById('editDate').value,
+      adresseEvenement: document.getElementById('editAdresseEvent').value.trim(),
+      notes: document.getElementById('editNotes').value.trim(),
+      source: document.getElementById('editSource').value,
+      statut: selectedContact.statut || 'Prospect'
+    };
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.textContent = 'Enregistrer';
+        if(res.success) {
+          const rawDate = document.getElementById('editDate').value;
+          if(rawDate) {
+            const parts = rawDate.split('-');
+            data.dateEvenement = `${parts[2]}/${parts[1]}/${parts[0]}`;
+          } else {
+            data.dateEvenement = '';
+          }
+          selectedContact = {...selectedContact, ...data};
+          renderContactCard(selectedContact, false);
+          showMsg(document.getElementById('interMessage'), '✓ Contact mis à jour !', 'success');
+        } else {
+          showMsg(msg, res.message, 'error');
+        }
+      })
+      .updateContact(data);
+  }
+
+  function quickStatusChange(newStatus) {
+    if (!selectedContact) return;
+    const msg = document.getElementById('statusMsg');
+    msg.textContent = 'Mise à jour...';
+    msg.style.color = 'var(--gray-400)';
+    selectedContact.statut = newStatus;
+    
+    google.script.run
+      .withSuccessHandler(function (result) {
+        if (result.success) {
+          msg.textContent = '✓ Statut mis à jour';
+          msg.style.color = 'var(--green)';
+          setTimeout(() => { msg.textContent = ''; }, 2000);
+        }
+      })
+      .updateContactStatus(selectedContact.id, newStatus);
+  }
+
+  // =============================================
+  // Historique des interactions
+  // =============================================
+
+  function loadHistory(contactId) {
+    const container = document.getElementById('contactHistory');
+    container.innerHTML = '<p class="empty">Chargement...</p>';
+
+    google.script.run
+      .withSuccessHandler(function (history) {
+        if (!history || history.length === 0) {
+          container.innerHTML = '<p class="empty">Première interaction !</p>';
+          pendingEditRow = null;
+          return;
+        }
+        let html = '';
+        history.forEach(h => {
+          const hJson = JSON.stringify(h).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+          html += `
+            <div class="history-item" id="hist-${h.row}">
+              <div class="history-header-flex">
+                <div>
+                  <span class="history-date">${h.date}</span>
+                  <span class="history-type">${h.type}</span>
+                  ${h.rappelFait === 'OUI' && h.dateRappel ? '<span style="font-size:11px;color:var(--green);margin-left:6px;">✓ rappel fait</span>' : ''}
+                </div>
+                <div class="history-actions">
+                  <button onclick='startEditInteraction(${hJson})' style="background:none;border:none;cursor:pointer;font-size:13px;" title="Modifier">✏️</button>
+                  <button onclick="deleteInteractionConfirm(${h.row})" style="background:none;border:none;cursor:pointer;font-size:13px;" title="Supprimer">🗑️</button>
+                </div>
+              </div>
+              <div class="history-resume">${h.resume || '—'}</div>
+              ${h.actionSuivante ? '<div style="font-size:12px;color:var(--orange);margin-top:6px;">→ ' + h.actionSuivante + '</div>' : ''}
+              ${h.dateRappel ? '<div style="font-size:11px;color:var(--gray-400);margin-top:4px;">📅 Rappel : ' + h.dateRappel + (h.rappelFait === 'OUI' ? ' ✓' : '') + '</div>' : ''}
+            </div>`;
+        });
+        container.innerHTML = html;
+
+        // Si on arrive depuis un rappel cliqué, ouvrir automatiquement l'édition
+        if (pendingEditRow) {
+          const targetH = history.find(h => h.row === pendingEditRow);
+          pendingEditRow = null;
+          if (targetH) {
+            startEditInteraction(targetH);
+            // Scroller vers le formulaire d'édition
+            setTimeout(() => {
+              const el = document.getElementById('hist-' + targetH.row);
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+          }
+        }
+      })
+      .getContactHistory(contactId);
+  }
+
+  function deleteInteractionConfirm(row) {
+    if (!confirm('Supprimer cette interaction ?')) return;
+    google.script.run
+      .withSuccessHandler(function (result) {
+        if (result.success && selectedContact) {
+          loadHistory(selectedContact.id);
+        }
+      })
+      .deleteInteraction(row);
+  }
+
+  // Édition inline d'une interaction (avec toggle "Rappel fait")
+  function startEditInteraction(h) {
+    const container = document.getElementById('hist-' + h.row);
+    if (!container) return;
+
+    const isRappelFait = h.rappelFait === 'OUI';
+    const hasRappel = !!h.dateRappel;
+
+    container.innerHTML = `
+      <div class="field" style="margin-bottom:8px;">
+        <label>Type</label>
+        <select id="edit-type-${h.row}" style="font-size:13px;">
+          ${buildTypeOptions(h.type)}
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Résumé</label>
+        <textarea id="edit-resume-${h.row}" style="font-size:13px;min-height:50px;">${h.resume || ''}</textarea>
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Action suivante</label>
+        <input type="text" id="edit-action-${h.row}" value="${h.actionSuivante || ''}" style="font-size:13px;">
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Date de rappel</label>
+        <input type="date" id="edit-rappel-${h.row}" value="${formatDateForInput(h.dateRappel)}" style="font-size:13px;">
+      </div>
+      <div class="toggle-row" id="toggle-fait-${h.row}" style="${hasRappel ? '' : 'display:none;'}">
+        <input type="checkbox" id="edit-fait-${h.row}" ${isRappelFait ? 'checked' : ''}>
+        <label for="edit-fait-${h.row}">Rappel traité</label>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" style="flex:1;padding:8px;font-size:13px;" onclick="saveEditInteraction(${h.row})">Enregistrer</button>
+        <button class="btn-secondary" style="padding:8px 16px;font-size:13px;" onclick="loadHistory(selectedContact.id)">Annuler</button>
+      </div>`;
+
+    // Afficher/masquer le toggle "fait" selon la date de rappel
+    const rappelInput = document.getElementById('edit-rappel-' + h.row);
+    rappelInput.addEventListener('input', function () {
+      document.getElementById('toggle-fait-' + h.row).style.display = this.value ? '' : 'none';
+    });
+  }
+
+  function saveEditInteraction(row) {
+    const dateRappel = document.getElementById('edit-rappel-' + row).value;
+    const faitCheckbox = document.getElementById('edit-fait-' + row);
+    const rappelFait = (faitCheckbox && faitCheckbox.checked) ? 'OUI' : 'NON';
+
+    const data = {
+      type: document.getElementById('edit-type-' + row).value,
+      resume: document.getElementById('edit-resume-' + row).value,
+      actionSuivante: document.getElementById('edit-action-' + row).value,
+      dateRappel: dateRappel,
+      rappelFait: rappelFait
+    };
+
+    google.script.run
+      .withSuccessHandler(function (result) {
+        if (result.success && selectedContact) {
+          loadHistory(selectedContact.id);
+        }
+      })
+      .updateInteraction(row, data);
+  }
+
+  // =============================================
+  // Retour à la recherche
+  // =============================================
+
+  function backToSearch() {
+    document.getElementById('contactView').style.display = 'none';
+    document.getElementById('searchView').style.display = 'block';
+    selectedContact = null;
+  }
+
+  // =============================================
+  // Nouvelle interaction
+  // =============================================
+
+  function logInteraction() {
+    if (!selectedContact) return;
+
+    const btn = document.getElementById('btnLogInteraction');
+    const msg = document.getElementById('interMessage');
+    const resume = document.getElementById('interResume').value.trim();
+
+    if (!resume) {
+      showMsg(msg, 'Merci de saisir un résumé.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>...';
+
+    const data = {
+      contactId: selectedContact.id,
+      nomComplet: selectedContact.nom + ' ' + selectedContact.prenom,
+      type: document.getElementById('interType').value,
+      resume: resume,
+      actionSuivante: document.getElementById('interAction').value.trim(),
+      dateRappel: document.getElementById('interRappel').value
+    };
+
+    const newStatut = document.getElementById('interStatut').value;
+
+    google.script.run
+      .withSuccessHandler(function (result) {
+        if (newStatut) {
+          google.script.run.updateContactStatus(selectedContact.id, newStatut);
+          selectedContact.statut = newStatut;
+          renderContactCard(selectedContact, false);
+        }
+        btn.disabled = false;
+        btn.textContent = "Enregistrer l'interaction";
+        showMsg(msg, '✓ Interaction enregistrée !', 'success');
+        document.getElementById('interResume').value = '';
+        document.getElementById('interAction').value = '';
+        document.getElementById('interRappel').value = '';
+        document.getElementById('interStatut').selectedIndex = 0;
+        loadHistory(selectedContact.id);
+      })
+      .addInteraction(data);
+  }
+
+  // =============================================
+  // Nouveau contact
+  // =============================================
+
+  function addNewContact() {
+    const btn = document.getElementById('btnAddContact');
+    const msg = document.getElementById('newContactMessage');
+
+    const nom = document.getElementById('newNom').value.trim();
+    const prenom = document.getElementById('newPrenom').value.trim();
+    const tel = document.getElementById('newTel').value.trim();
+
+    if (!nom || !prenom || !tel) {
+      showMsg(msg, 'Nom, prénom et téléphone sont obligatoires.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>...';
+
+    const data = {
+      nom: nom,
+      prenom: prenom,
+      raisonSociale: document.getElementById('newRs').value.trim(),
+      telephone: tel,
+      email: document.getElementById('newEmail').value.trim(),
+      adresse: document.getElementById('newAdresse').value.trim(),
+      codePostal: document.getElementById('newCp').value.trim(),
+      ville: document.getElementById('newVille').value.trim(),
+      pays: document.getElementById('newPays').value.trim(),
+      typeEvenement: document.getElementById('newTypeEvent').value,
+      dateEvenement: document.getElementById('newDateEvent').value,
+      adresseEvenement: document.getElementById('newAdresseEvent').value.trim(),
+      source: document.getElementById('newSource').value,
+      statut: document.getElementById('newStatut').value,
+      notes: document.getElementById('newNotes').value.trim()
+    };
+
+    google.script.run
+      .withSuccessHandler(function (result) {
+        btn.disabled = false;
+        btn.textContent = 'Ajouter le contact';
+        if (result.success) {
+          showMsg(msg, '✓ ' + result.message + ' (ID: ' + result.contactId + ')', 'success');
+          document.querySelectorAll('#section-nouveau input, #section-nouveau textarea').forEach(i => i.value = '');
+          document.getElementById('newPays').value = 'France';
+          document.querySelectorAll('#section-nouveau select').forEach(s => s.selectedIndex = 0);
+        } else {
+          showMsg(msg, result.message, 'error');
+        }
+      })
+      .addContact(data);
+  }
+
+  // =============================================
+  // Autocomplétion adresse (API gouv.fr)
+  // =============================================
+  (function () {
+    const input = document.getElementById('newAdresse');
+    const list = document.getElementById('newAdresseList');
+    let timer;
+
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      const q = this.value.trim();
+      if (q.length < 4) { list.style.display = 'none'; return; }
+      timer = setTimeout(() => {
+        fetch('https://api-adresse.data.gouv.fr/search/?q=' + encodeURIComponent(q) + '&limit=5')
+          .then(r => r.json())
+          .then(data => {
+            list.innerHTML = '';
+            if (!data.features || !data.features.length) { list.style.display = 'none'; return; }
+            data.features.forEach(f => {
+              const item = document.createElement('div');
+              item.style.cssText = 'padding:10px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--gray-100);';
+              item.textContent = f.properties.label;
+              item.onmouseover = () => item.style.background = 'var(--orange-light)';
+              item.onmouseout = () => item.style.background = '';
+              item.onclick = () => {
+                input.value = f.properties.name;
+                document.getElementById('newCp').value = f.properties.postcode || '';
+                document.getElementById('newVille').value = f.properties.city || '';
+                list.style.display = 'none';
+              };
+              list.appendChild(item);
+            });
+            list.style.display = 'block';
+          });
+      }, 300);
+    });
+
+    document.addEventListener('click', e => { if (e.target !== input) list.style.display = 'none'; });
+  })();
+
+  // =============================================
+  // Utilitaires
+  // =============================================
+
+  function showMsg(el, text, type) {
+    el.innerHTML = text;
+    el.className = 'message ' + type;
+    setTimeout(() => { el.className = 'message'; el.style.display = 'none'; }, 5000);
+  }
+
+  // Charger les rappels au démarrage
+  loadReminders();
+</script>
+
+</body>
+</html>
